@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>System Status</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #f0f2f5; }
+        .status { background: white; padding: 20px; border-radius: 8px; margin: 10px 0; }
+        .ok { color: green; }
+        .error { color: red; }
+        .warning { color: orange; }
+        pre { background: #f5f5f5; padding: 10px; border-radius: 4px; overflow: auto; }
+    </style>
+</head>
+<body>
+    <h1>🚂 Odenwald Monitor - System Status</h1>
+    
+    <div class="status">
+        <h2>📊 Data Status</h2>
+        <div id="data-status">Loading...</div>
+    </div>
+    
+    <div class="status">
+        <h2>🌤️ Weather API</h2>
+        <div id="weather-status">Loading...</div>
+    </div>
+    
+    <div class="status">
+        <h2>🚂 DB API</h2>
+        <div id="db-status">Loading...</div>
+    </div>
+    
+    <div class="status">
+        <h2>📈 Sample Data</h2>
+        <div id="sample-data">Loading...</div>
+    </div>
+    
+    <script>
+        // Check data files
+        Promise.all([
+            fetch('/data/delays.json').then(r => r.json()).catch(() => ({})),
+            fetch('/data/weather.json').then(r => r.json()).catch(() => ({}))
+        ]).then(([delays, weather]) => {
+            const totalStations = Object.keys(delays).length;
+            const totalDelays = Object.values(delays).reduce((sum, d) => sum + (d.total_departures || 0), 0);
+            const maxDelay = Math.max(...Object.values(delays).map(d => d.max_delay || 0));
+            const weatherStations = Object.keys(weather).length;
+            
+            document.getElementById('data-status').innerHTML = `
+                <p>✅ ${totalStations} stations</p>
+                <p>🚂 ${totalDelays} departures tracked</p>
+                <p>⏱️ Max delay: ${maxDelay} minutes</p>
+                <p>🌤️ ${weatherStations} stations with weather data</p>
+                <p>🔄 Last update: ${new Date().toLocaleString()}</p>
+            `;
+        });
+        
+        // Check APIs
+        async function checkAPI(url, name) {
+            try {
+                const response = await fetch(url, { signal: AbortSignal.timeout(5000) });
+                if (response.ok) {
+                    return `<span class="ok">✅ Online</span>`;
+                } else {
+                    return `<span class="error">❌ Error ${response.status}</span>`;
+                }
+            } catch {
+                return `<span class="warning">⚠️ Offline/Timeout</span>`;
+            }
+        }
+        
+        // Check DB API
+        checkAPI('https://v6.db.transport.rest/stops/8005020/departures?duration=5', 'DB API')
+            .then(status => {
+                document.getElementById('db-status').innerHTML = status;
+            });
+        
+        // Check Weather API
+        checkAPI('https://api.brightsky.dev/current_weather?lat=49.8298&lon=8.8354', 'Weather API')
+            .then(status => {
+                document.getElementById('weather-status').innerHTML = status;
+            });
+        
+        // Sample data
+        fetch('/data/weather.json')
+            .then(r => r.json())
+            .then(data => {
+                const entries = Object.entries(data).slice(0, 3);
+                let html = '<pre>';
+                entries.forEach(([name, weather]) => {
+                    html += `${name}: ${weather.condition || 'N/A'}, ${weather.temperature || 'N/A'}°C\n`;
+                });
+                html += '</pre>';
+                document.getElementById('sample-data').innerHTML = html;
+            })
+            .catch(() => {
+                document.getElementById('sample-data').innerHTML = 'No data available';
+            });
+    </script>
+</body>
+</html>
