@@ -5,3 +5,4 @@ __pycache__/
 *.pyc
 bahn/
 .DS_Store
+.env
