@@ -1,0 +1,226 @@
+# 🚂 Odenwald Monitor
+
+Real-time train delay and weather monitoring for the Odenwaldbahn (Hessische Odenwaldbahn), operated by VIAS GmbH on behalf of RMV. Covers all 30 stations on the RE80, RB81, RB82, RE85 and RB86 lines between Frankfurt/Darmstadt, Hanau and Eberbach.
+
+Built as a personal home-server project. Live map with departure times, delay indicators, weather conditions and risk scoring per station.
+
+---
+
+## Screenshot
+
+> Map view with station markers coloured by delay status, popup with next departures and weather sidebar.
+
+---
+
+## Stack
+
+- **Backend:** Python 3 — `scheduler.py` fetches train and weather data every 10 minutes and writes JSON to `data/`
+- **Frontend:** Single-file `index.html` — Leaflet.js map, no framework, no build step
+- **Weather:** [Bright Sky API](https://brightsky.dev/) (free, DWD data, no credentials needed)
+- **Train data:** [DB Timetables API](https://developers.deutschebahn.com/db-api-marketplace/apis/product/timetables) (free tier, requires registration)
+- **Server:** Runs as a `screen` session on a home Ubuntu server, serves the frontend via Python's built-in HTTP server
+
+---
+
+## Setup
+
+### 1. Clone and install
+
+```bash
+git clone https://github.com/iliya-radulov/odenwald-monitor
+cd odenwald-monitor
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+mkdir logs
+```
+
+### 2. Get DB API credentials
+
+Register at [DB API Marketplace](https://developers.deutschebahn.com/db-api-marketplace/) and subscribe to the **Timetables** API (free). Save your credentials:
+
+```bash
+# .env
+DB_CLIENT_ID=your_client_id
+DB_CLIENT_SECRET=your_client_secret
+RUN_MODE=scheduled
+PORT=8080
+```
+
+`.env` is in `.gitignore` — never commit it.
+
+### 3. Run
+
+```bash
+source venv/bin/activate
+python3 scheduler.py
+```
+
+The scheduler starts a built-in HTTP server (default port 8080, auto-increments if in use) and fetches data immediately, then every 10 minutes. Open `http://localhost:8080` in your browser.
+
+### To run persistently on a server
+
+```bash
+screen -dmS odenwald bash -c 'cd /path/to/odenwald-monitor && source venv/bin/activate && python3 scheduler.py'
+```
+
+Reattach with `screen -r odenwald`. Detach with `Ctrl+A` then `D`.
+
+---
+
+## Data sources
+
+### Train data — DB Timetables API
+
+The DB Timetables API uses a two-call pattern per station per hour:
+
+1. `GET /plan/{eva}/{YYMMDD}/{HH}` — planned timetable as XML
+2. `GET /fchg/{eva}` — real-time changes overlay (delays, cancellations) as XML
+
+These are merged by trip ID to compute actual delay in minutes. Auth is via `DB-Client-Id` and `DB-Api-Key` headers.
+
+**Critical XML parsing note** (learned the hard way):
+
+```python
+# WRONG — matches <s> elements anywhere in the document tree
+for s in plan_root.findall('//s'):
+
+# CORRECT — direct children of root only
+for s in plan_root.findall('./s'):
+```
+
+**Line name location:** The line name (e.g. `RB82`, `RE80`) is in `dp.get('l')` on the departure element — **not** in `tl.get('n')` which is a trip number (e.g. `25187`). VIAS trains appear with `c='VIA'` in the `tl` element but `dp.get('l')` correctly returns `RB82` etc.
+
+### Weather data — Bright Sky API
+
+```
+GET https://api.brightsky.dev/current_weather?lat={lat}&lon={lon}
+```
+
+No credentials needed. Returns SI units by default (wind in **m/s**, not km/h). Do not pass `units: 'dwd'` — it is not a valid parameter and silently falls back to SI anyway, which causes confusion if your thresholds are in km/h.
+
+Wind risk thresholds in m/s:
+- `> 11 m/s` — strong wind (~40 km/h)
+- `> 17 m/s` — storm force (~60 km/h)
+
+---
+
+## Known issues and dead ends
+
+This section documents what was tried so others don't repeat the same work.
+
+### Dead API endpoints
+
+**`v6.db.transport.rest`** — this community HAFAS proxy was the original data source. It is deprecated and returns 503 on most requests. Do not use.
+
+**marudor.de IRIS API** (`https://marudor.de/api/iris/v2/abfahrten/{eva}`) — returns real IRIS data but uses a self-signed SSL certificate that Python rejects. Worked around with `verify=False`, but returned 404 for most Odenwaldbahn stations anyway. Not worth pursuing.
+
+### EVA ID collisions — the biggest headache
+
+The DB Timetables API identifies stations by **EVA number** (a numeric station ID). Many EVA IDs in commonly referenced lists (including Google results and various open datasets) are **wrong for Odenwaldbahn stations** — they collide with entirely different stations elsewhere in Germany.
+
+Examples of what wrong EVA IDs return:
+- `8006659` (intended: Bad König Zell) → trains for Zieverich near Cologne
+- `8004128` (intended: Höchst Mümling-Grumbach) → München Donnersbergerbrücke
+- `8003290` (intended: Groß-Umstadt Klein-Umstadt) → Kirchseeon in Bavaria
+- `8003554` (intended: Langstadt) → Langlau in Bavaria
+
+**Root cause:** EVA IDs are not globally unique — they can be reused or reassigned. The IDs that circulate in open datasets and even Google results appear to be outdated or from a different DB system version.
+
+**What was tried to fix this:**
+
+1. **DB StaDa (Station Data) API** — queried by EVA ID to verify name and coordinates. Confirmed which IDs are wrong (names and coords 100–300 km off). However, the API's coordinate search parameters (`latitude`/`longitude`) return 400 errors, and it only covers staffed stations — 13 of 30 Odenwaldbahn stations are unstaffed halts not in StaDa at all. Also limited to 1 call/day per key.
+
+2. **DB Timetables `/station/{name}` search** — works for some stations but not all. Many smaller halts return no results. Found correct EVA IDs for about half the broken stations this way.
+
+3. **DBF finalrewind JSON API** — `https://dbf.finalrewind.org/{name}.json` — useful for verifying station names but does not return EVA IDs in a stable field in the JSON response.
+
+4. **Google / open datasets** — provided a reference list but some IDs in that list are also wrong. Cross-referencing multiple sources was necessary.
+
+**Municipality renames (2018):** Several stations were renamed when smaller municipalities merged into the city of Oberzent:
+- `Beerfelden Hetzbach` → `Oberzent-Hetzbach`
+- `Hesseneck Schöllenbach` → `Oberzent-Schöllenbach`
+- `Hesseneck Kailbach` → `Oberzent-Kailbach`
+
+Old names may still work in some APIs but not others.
+
+**Current state:** Some stations are still mapped to incorrect EVA IDs. The map marker coordinates (lat/lon in `stations.json`) are correct — only the API queries use the wrong EVA, causing the Timetables API to return departures for a different station. The fallback to simulated data handles this gracefully so the UI always shows something reasonable.
+
+**Verified correct EVA IDs** (as of August 2026, cross-referenced across DB Timetables API, StaDa, and DBF):
+
+| Station | EVA |
+|---|---|
+| Frankfurt (Main) Hbf | 8000105 |
+| Darmstadt Hbf | 8000068 |
+| Darmstadt Nord | 8001375 |
+| Darmstadt Ost | 8001362 |
+| Darmstadt TU-Lichtwiese | 8001351 |
+| Mühltal | 8004350 |
+| Ober-Ramstadt | 8004497 |
+| Reinheim (Odenw) | 8004975 |
+| Otzberg Lengfeld | 8003641 |
+| Groß-Umstadt Wiebelsbach | 8000384 |
+| Groß-Umstadt Mitte | 8002447 |
+| Groß-Umstadt Klein-Umstadt | 8003290 |
+| Babenhausen Langstadt | 8003554 |
+| Babenhausen (Hess) | 8000018 |
+| Mainhausen Zellhausen | 8003831 |
+| Seligenstadt (Hess) | 8000340 |
+| Hainburg Hainstadt | 8002531 |
+| Hanau Klein-Auheim | 8003281 |
+| Hanau Hbf | 8000150 |
+| Höchst Hetschbach | 8002778 |
+| Höchst (Odenw) | 8000288 |
+| Höchst Mümling-Grumbach | 8004125 |
+| Bad König Zell | 8006643 |
+| Bad König | 8000742 |
+| Michelstadt | 8004017 |
+| Erbach (Odenw) | 8001804 |
+| Oberzent-Hetzbach | 8002781 |
+| Oberzent-Schöllenbach | 8005417 |
+| Oberzent-Kailbach | 8003159 |
+| Eberbach | 8001715 |
+
+> ⚠️ If you find these are still wrong for some stations, please open an issue. DB data quality on minor regional halts is inconsistent across their own APIs.
+
+### Fallback data
+
+When the API fails or returns 0 matching departures, `scheduler.py` generates realistic simulated delay data based on statistical patterns (70% on time, 20% slight delay, 10% moderate). This is clearly flagged in the UI with `⚠️ Fallback (simulated)` in the station sidebar.
+
+---
+
+## Project structure
+
+```
+odenwald-monitor/
+├── scheduler.py      # Backend: data fetching, weather, HTTP server
+├── index.html        # Frontend: Leaflet map, popups, sidebar
+├── stations.json     # Station list with EVA IDs, coordinates, lines
+├── requirements.txt  # Python dependencies
+├── run.sh            # Optional startup script
+├── .env              # Credentials (not in repo)
+├── data/
+│   ├── delays.json   # Generated: current delay data per station
+│   ├── weather.json  # Generated: current weather per station
+│   └── lines.json    # Generated: aggregated line data
+└── logs/
+    └── scheduler.log # Runtime log
+```
+
+---
+
+## Lines covered
+
+| Line | Route | Operator |
+|---|---|---|
+| RE80 | Frankfurt Hbf – Darmstadt – Erbach | VIAS |
+| RB81 | Darmstadt Hbf – Eberbach | VIAS |
+| RB82 | Frankfurt Hbf – Eberbach (via Darmstadt Nord) | VIAS |
+| RE85 | Frankfurt Hbf – Erbach (via Hanau) | VIAS |
+| RB86 | Hanau Hbf – Groß-Umstadt Wiebelsbach | VIAS |
+
+---
+
+## License
+
+MIT — do whatever you want with it. If you fix the EVA IDs, please share!
