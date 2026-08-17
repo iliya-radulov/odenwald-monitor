@@ -6,3 +6,4 @@ __pycache__/
 bahn/
 .DS_Store
 .env
+!docs/

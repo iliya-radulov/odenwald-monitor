@@ -1,0 +1,272 @@
+[
+  {
+    "name": "Frankfurt (Main) Hbf",
+    "eva_id": "8000105",
+    "lat": 50.1071,
+    "lon": 8.6637,
+    "lines": ["RE80", "RB82", "RE85"],
+    "operator": "VIAS",
+    "region": "Frankfurt"
+  },
+  {
+    "name": "Darmstadt Hbf",
+    "eva_id": "8000068",
+    "lat": 49.8724,
+    "lon": 8.6296,
+    "lines": ["RB81", "RB82"],
+    "operator": "VIAS",
+    "region": "Darmstadt"
+  },
+  {
+    "name": "Darmstadt Nord",
+    "eva_id": "8001375",
+    "lat": 49.8921,
+    "lon": 8.6543,
+    "lines": ["RB81", "RB82"],
+    "operator": "VIAS",
+    "region": "Darmstadt"
+  },
+  {
+    "name": "Darmstadt Ost",
+    "eva_id": "8001376",
+    "lat": 49.8747,
+    "lon": 8.6739,
+    "lines": ["RB81", "RB82"],
+    "operator": "VIAS",
+    "region": "Darmstadt"
+  },
+  {
+    "name": "Darmstadt TU-Lichtwiese",
+    "eva_id": "8001386",
+    "lat": 49.8610,
+    "lon": 8.6875,
+    "lines": ["RB81", "RB82"],
+    "operator": "VIAS",
+    "region": "Darmstadt"
+  },
+  {
+    "name": "Mühltal",
+    "eva_id": "8004117",
+    "lat": 49.8290,
+    "lon": 8.6973,
+    "lines": ["RB81", "RB82"],
+    "operator": "VIAS",
+    "region": "Darmstadt-Dieburg"
+  },
+  {
+    "name": "Ober-Ramstadt",
+    "eva_id": "8004618",
+    "lat": 49.8286,
+    "lon": 8.7490,
+    "lines": ["RB81", "RB82"],
+    "operator": "VIAS",
+    "region": "Darmstadt-Dieburg"
+  },
+  {
+    "name": "Reinheim (Odenw)",
+    "eva_id": "8005020",
+    "lat": 49.8298,
+    "lon": 8.8354,
+    "lines": ["RB81", "RB82"],
+    "operator": "VIAS",
+    "region": "Darmstadt-Dieburg"
+  },
+  {
+    "name": "Otzberg Lengfeld",
+    "eva_id": "8004732",
+    "lat": 49.8329,
+    "lon": 8.8953,
+    "lines": ["RB81", "RB82"],
+    "operator": "VIAS",
+    "region": "Darmstadt-Dieburg"
+  },
+  {
+    "name": "Groß-Umstadt Wiebelsbach",
+    "eva_id": "8000574",
+    "lat": 49.8291,
+    "lon": 8.9287,
+    "lines": ["RE80", "RB81", "RB82", "RE85", "RB86"],
+    "operator": "VIAS",
+    "region": "Darmstadt-Dieburg"
+  },
+  {
+    "name": "Groß-Umstadt Mitte",
+    "eva_id": "8002447",
+    "lat": 49.8653,
+    "lon": 8.9254,
+    "lines": ["RB86", "RE85"],
+    "operator": "VIAS",
+    "region": "Darmstadt-Dieburg"
+  },
+  {
+    "name": "Groß-Umstadt Klein-Umstadt",
+    "eva_id": "8003290",
+    "lat": 49.8899,
+    "lon": 8.9402,
+    "lines": ["RB86"],
+    "operator": "VIAS",
+    "region": "Darmstadt-Dieburg"
+  },
+  {
+    "name": "Langstadt",
+    "eva_id": "8003554",
+    "lat": 49.9238,
+    "lon": 8.9507,
+    "lines": ["RB86"],
+    "operator": "VIAS",
+    "region": "Darmstadt-Dieburg"
+  },
+  {
+    "name": "Babenhausen (Hess)",
+    "eva_id": "8000018",
+    "lat": 49.9678,
+    "lon": 8.9490,
+    "lines": ["RB86", "RE85"],
+    "operator": "VIAS",
+    "region": "Darmstadt-Dieburg"
+  },
+  {
+    "name": "Mainhausen Zellhausen",
+    "eva_id": "8003831",
+    "lat": 50.0076,
+    "lon": 8.9897,
+    "lines": ["RB86"],
+    "operator": "VIAS",
+    "region": "Offenbach"
+  },
+  {
+    "name": "Seligenstadt (Hess)",
+    "eva_id": "8005537",
+    "lat": 50.0416,
+    "lon": 8.9687,
+    "lines": ["RB86", "RE85"],
+    "operator": "VIAS",
+    "region": "Offenbach"
+  },
+  {
+    "name": "Hainburg Hainstadt",
+    "eva_id": "8002525",
+    "lat": 50.0760,
+    "lon": 8.9458,
+    "lines": ["RB86", "RE85"],
+    "operator": "VIAS",
+    "region": "Offenbach"
+  },
+  {
+    "name": "Hanau Klein-Auheim",
+    "eva_id": "8003281",
+    "lat": 50.1017,
+    "lon": 8.9329,
+    "lines": ["RB86"],
+    "operator": "VIAS",
+    "region": "Main-Kinzig"
+  },
+  {
+    "name": "Hanau Hbf",
+    "eva_id": "8000150",
+    "lat": 50.1218,
+    "lon": 8.9292,
+    "lines": ["RB86", "RE85"],
+    "operator": "VIAS",
+    "region": "Hanau"
+  },
+  {
+    "name": "Höchst Hetschbach",
+    "eva_id": "8002778",
+    "lat": 49.8105,
+    "lon": 8.9669,
+    "lines": ["RB81", "RB82"],
+    "operator": "VIAS",
+    "region": "Odenwaldkreis"
+  },
+  {
+    "name": "Höchst (Odenw)",
+    "eva_id": "8000172",
+    "lat": 49.7972,
+    "lon": 8.9950,
+    "lines": ["RE80", "RB81", "RB82", "RE85"],
+    "operator": "VIAS",
+    "region": "Odenwaldkreis"
+  },
+  {
+    "name": "Höchst Mümling-Grumbach",
+    "eva_id": "8004128",
+    "lat": 49.7753,
+    "lon": 9.0207,
+    "lines": ["RB81", "RB82"],
+    "operator": "VIAS",
+    "region": "Odenwaldkreis"
+  },
+  {
+    "name": "Bad König Zell",
+    "eva_id": "8006659",
+    "lat": 49.7570,
+    "lon": 9.0142,
+    "lines": ["RB81", "RB82"],
+    "operator": "VIAS",
+    "region": "Odenwaldkreis"
+  },
+  {
+    "name": "Bad König",
+    "eva_id": "8000715",
+    "lat": 49.7420,
+    "lon": 9.0069,
+    "lines": ["RE80", "RB81", "RB82", "RE85"],
+    "operator": "VIAS",
+    "region": "Odenwaldkreis"
+  },
+  {
+    "name": "Michelstadt",
+    "eva_id": "8004018",
+    "lat": 49.6792,
+    "lon": 9.0077,
+    "lines": ["RE80", "RB81", "RB82", "RE85"],
+    "operator": "VIAS",
+    "region": "Odenwaldkreis"
+  },
+  {
+    "name": "Erbach (Odenw)",
+    "eva_id": "8001804",
+    "lat": 49.6586,
+    "lon": 9.0028,
+    "lines": ["RE80", "RB81", "RB82", "RE85"],
+    "operator": "VIAS",
+    "region": "Odenwaldkreis"
+  },
+  {
+    "name": "Beerfelden Hetzbach",
+    "eva_id": "8002781",
+    "lat": 49.5694,
+    "lon": 8.9818,
+    "lines": ["RB81", "RB82"],
+    "operator": "VIAS",
+    "region": "Odenwaldkreis"
+  },
+  {
+    "name": "Hesseneck Schöllenbach",
+    "eva_id": "8005417",
+    "lat": 49.5247,
+    "lon": 9.0494,
+    "lines": ["RB81", "RB82"],
+    "operator": "VIAS",
+    "region": "Odenwaldkreis"
+  },
+  {
+    "name": "Hesseneck Kailbach",
+    "eva_id": "8003159",
+    "lat": 49.5160,
+    "lon": 9.1170,
+    "lines": ["RB81", "RB82"],
+    "operator": "VIAS",
+    "region": "Odenwaldkreis"
+  },
+  {
+    "name": "Eberbach",
+    "eva_id": "8000369",
+    "lat": 49.4633,
+    "lon": 8.9868,
+    "lines": ["RE80", "RB81", "RB82"],
+    "operator": "VIAS",
+    "region": "Rhein-Neckar-Kreis"
+  }
+]
