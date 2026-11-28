@@ -99,11 +99,14 @@ for s in plan_root.findall('./s'):
 GET https://api.brightsky.dev/current_weather?lat={lat}&lon={lon}
 ```
 
-No credentials needed. Returns SI units by default (wind in **m/s**, not km/h). Do not pass `units: 'dwd'` — it is not a valid parameter and silently falls back to SI anyway, which causes confusion if your thresholds are in km/h.
+No credentials needed. Without a `units` parameter Bright Sky answers in its default (DWD) units: temperature in
+**°C**, wind and gusts in **km/h**, precipitation in mm, visibility in m. (An earlier version of this README
+claimed SI units with wind in m/s; that was wrong. A request on 28 Nov 2026 returned `temperature: -1.3`, which an
+SI answer would give in Kelvin.)
 
-Wind risk thresholds in m/s:
-- `> 11 m/s` — strong wind (~40 km/h)
-- `> 17 m/s` — storm force (~60 km/h)
+Wind risk thresholds in km/h (`WIND_STRONG_KMH`, `WIND_STORM_KMH` in `scheduler.py`):
+- `> 40 km/h` — strong wind
+- `> 60 km/h` — storm force
 
 ---
 
@@ -120,8 +123,8 @@ station** (green = low, orange = medium, red and dashed = high). It is **not a f
 | More than 0.5 mm of rain in the last 60 min | +2 |
 | More than 2 mm in the last 60 min (in addition) | +2 |
 | Condition contains "snow" or "ice" | +3 |
-| Wind above 11 (the code reads the API value as m/s; ≈ 40 km/h) | +2 |
-| Wind above 17 (≈ 60 km/h, in addition) | +2 |
+| Mean wind of the last 60 min above 40 km/h | +2 |
+| Above 60 km/h (in addition) | +2 |
 | Condition contains "fog" or "mist" | +1 |
 | Temperature below −5 °C | +2 |
 

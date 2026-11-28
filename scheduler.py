@@ -33,6 +33,8 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 # Constants
+WIND_STRONG_KMH = 40     # wind risk: strong wind (mean wind of the last 60 min, km/h)
+WIND_STORM_KMH = 60      # wind risk: storm force
 STATIONS_FILE = 'stations.json'
 DATA_DIR = Path('data')
 DELAYS_FILE = DATA_DIR / 'delays.json'
@@ -299,7 +301,8 @@ def fetch_weather(station):
     try:
         # Correct Bright Sky endpoint (with /api/)
         url = "https://api.brightsky.dev/current_weather"
-        # No 'units' param → defaults to SI: temp °C, wind m/s, precip mm
+        # No 'units' param → Bright Sky's default (DWD units): temperature °C, wind and gusts km/h,
+        # precipitation mm, visibility m. (Checked 28 Nov 2026: temperature −1.3 → °C, so not SI.)
         params = {
             'lat': station['lat'],
             'lon': station['lon'],
@@ -333,10 +336,10 @@ def fetch_weather(station):
         if 'snow' in condition or 'ice' in condition:
             risk_score += 3
             
-        # Wind risk (SI units: m/s — 11 m/s ≈ strong wind, 17 m/s ≈ storm)
-        if wind_speed > 11:
+        # Wind risk (wind_speed_60 is km/h: 40 km/h ≈ strong wind, 60 km/h ≈ storm force)
+        if wind_speed > WIND_STRONG_KMH:
             risk_score += 2
-        if wind_speed > 17:
+        if wind_speed > WIND_STORM_KMH:
             risk_score += 2
             
         # Fog risk
@@ -361,8 +364,8 @@ def fetch_weather(station):
             'precipitation_60': precipitation,
             'precipitation_10': weather.get('precipitation_10'),
             'precipitation_30': weather.get('precipitation_30'),
-            'wind_speed_60': wind_speed,                        # m/s (SI)
-            'wind_speed_60_kmh': round(wind_speed * 3.6, 1),   # km/h for display
+            'wind_speed_60': wind_speed,                        # km/h (Bright Sky default units)
+            'wind_speed_60_kmh': round(wind_speed, 1),         # same value; the page reads this key
             'wind_speed_10': weather.get('wind_speed_10'),
             'wind_speed_30': weather.get('wind_speed_30'),
             'wind_direction_60': weather.get('wind_direction_60'),

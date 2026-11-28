@@ -346,7 +346,7 @@
                     <p>🌡️ ${weatherData.temperature !== undefined ? weatherData.temperature : '--'}°C</p>
                     <p>💧 ${weatherData.precipitation_60 !== undefined ? weatherData.precipitation_60 : '--'} mm</p>
                     <p>💨 ${weatherData.wind_speed_60_kmh !== undefined ? weatherData.wind_speed_60_kmh : '--'} km/h</p>
-                    ${weatherData.wind_gust_speed_60 ? `<p>💨💨 Gusts: ${Math.round(weatherData.wind_gust_speed_60 * 3.6)} km/h</p>` : ''}
+                    ${weatherData.wind_gust_speed_60 ? `<p>💨💨 Gusts: ${Math.round(weatherData.wind_gust_speed_60)} km/h</p>` : ''}
                     ${weatherData.relative_humidity ? `<p>💦 Humidity: ${weatherData.relative_humidity}%</p>` : ''}
                     ${weatherData.visibility ? `<p>👁️ Visibility: ${(weatherData.visibility / 1000).toFixed(1)} km</p>` : ''}
                     <p>⚠️ Risk: <span class="risk-${weatherData.risk_level || 'low'}">${(weatherData.risk_level || 'LOW').toUpperCase()}</span></p>
