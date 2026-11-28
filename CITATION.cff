@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Odenwald Monitor"
+abstract: "A live map of train delays and weather on the Odenwaldbahn (RE80, RB81, RB82, RE85, RB86): 30 stations, data from the DB Timetables API and Bright Sky (DWD). Shows the current state only and keeps no history. Runs locally."
+type: software
+authors:
+  - family-names: Radulov
+    given-names: Iliya Angelov
+  - name: "Claude (Anthropic)"
+version: 1.0.0
+date-released: 2026-11-28
+license: MIT
+repository-code: "https://github.com/iliya-radulov/odenwald-monitor"
+keywords: [Odenwaldbahn, train delays, weather, Leaflet, DB Timetables, Bright Sky]

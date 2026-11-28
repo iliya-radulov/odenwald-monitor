@@ -7,8 +7,7 @@ Built as a personal home-server project. Live map with departure times, delay in
 ---
 
 ## Screenshot
-
-> Map view with station markers coloured by delay status, popup with next departures and weather sidebar.
+![ Map view with station markers coloured by delay status, popup with next departures and weather sidebar](odenwald-monitor.jpg)
 
 ---
 
