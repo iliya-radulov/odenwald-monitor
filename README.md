@@ -173,7 +173,10 @@ Examples of what wrong EVA IDs return:
 
 Old names may still work in some APIs but not others.
 
-**Current state:** Some stations are still mapped to incorrect EVA IDs. The map marker coordinates (lat/lon in `stations.json`) are correct — only the API queries use the wrong EVA, causing the Timetables API to return departures for a different station. The fallback to simulated data handles this gracefully so the UI always shows something reasonable.
+**Current state:** `stations.json` uses the IDs from the table below (the corrected set; the earlier, partly wrong
+list was removed). The map marker coordinates were always correct. If a station still shows `⚠️ Fallback (simulated)`
+in the sidebar after a scheduler run, its ID is probably still wrong for the DB Timetables API: the log then says
+`Using fallback data for <station>`. The fallback to simulated data keeps the UI filled in that case.
 
 **Verified correct EVA IDs** (as of August 2026, cross-referenced across DB Timetables API, StaDa, and DBF):
 

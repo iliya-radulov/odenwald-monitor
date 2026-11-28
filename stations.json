@@ -28,7 +28,7 @@
   },
   {
     "name": "Darmstadt Ost",
-    "eva_id": "8001376",
+    "eva_id": "8001362",
     "lat": 49.8747,
     "lon": 8.6739,
     "lines": ["RB81", "RB82"],
@@ -37,7 +37,7 @@
   },
   {
     "name": "Darmstadt TU-Lichtwiese",
-    "eva_id": "8001386",
+    "eva_id": "8001351",
     "lat": 49.8610,
     "lon": 8.6875,
     "lines": ["RB81", "RB82"],
@@ -46,7 +46,7 @@
   },
   {
     "name": "Mühltal",
-    "eva_id": "8004117",
+    "eva_id": "8004350",
     "lat": 49.8290,
     "lon": 8.6973,
     "lines": ["RB81", "RB82"],
@@ -55,7 +55,7 @@
   },
   {
     "name": "Ober-Ramstadt",
-    "eva_id": "8004618",
+    "eva_id": "8004497",
     "lat": 49.8286,
     "lon": 8.7490,
     "lines": ["RB81", "RB82"],
@@ -64,7 +64,7 @@
   },
   {
     "name": "Reinheim (Odenw)",
-    "eva_id": "8005020",
+    "eva_id": "8004975",
     "lat": 49.8298,
     "lon": 8.8354,
     "lines": ["RB81", "RB82"],
@@ -73,7 +73,7 @@
   },
   {
     "name": "Otzberg Lengfeld",
-    "eva_id": "8004732",
+    "eva_id": "8003641",
     "lat": 49.8329,
     "lon": 8.8953,
     "lines": ["RB81", "RB82"],
@@ -82,7 +82,7 @@
   },
   {
     "name": "Groß-Umstadt Wiebelsbach",
-    "eva_id": "8000574",
+    "eva_id": "8000384",
     "lat": 49.8291,
     "lon": 8.9287,
     "lines": ["RE80", "RB81", "RB82", "RE85", "RB86"],
@@ -108,7 +108,7 @@
     "region": "Darmstadt-Dieburg"
   },
   {
-    "name": "Langstadt",
+    "name": "Babenhausen Langstadt",
     "eva_id": "8003554",
     "lat": 49.9238,
     "lon": 8.9507,
@@ -136,7 +136,7 @@
   },
   {
     "name": "Seligenstadt (Hess)",
-    "eva_id": "8005537",
+    "eva_id": "8000340",
     "lat": 50.0416,
     "lon": 8.9687,
     "lines": ["RB86", "RE85"],
@@ -145,7 +145,7 @@
   },
   {
     "name": "Hainburg Hainstadt",
-    "eva_id": "8002525",
+    "eva_id": "8002531",
     "lat": 50.0760,
     "lon": 8.9458,
     "lines": ["RB86", "RE85"],
@@ -181,7 +181,7 @@
   },
   {
     "name": "Höchst (Odenw)",
-    "eva_id": "8000172",
+    "eva_id": "8000288",
     "lat": 49.7972,
     "lon": 8.9950,
     "lines": ["RE80", "RB81", "RB82", "RE85"],
@@ -190,7 +190,7 @@
   },
   {
     "name": "Höchst Mümling-Grumbach",
-    "eva_id": "8004128",
+    "eva_id": "8004125",
     "lat": 49.7753,
     "lon": 9.0207,
     "lines": ["RB81", "RB82"],
@@ -199,7 +199,7 @@
   },
   {
     "name": "Bad König Zell",
-    "eva_id": "8006659",
+    "eva_id": "8006643",
     "lat": 49.7570,
     "lon": 9.0142,
     "lines": ["RB81", "RB82"],
@@ -208,7 +208,7 @@
   },
   {
     "name": "Bad König",
-    "eva_id": "8000715",
+    "eva_id": "8000742",
     "lat": 49.7420,
     "lon": 9.0069,
     "lines": ["RE80", "RB81", "RB82", "RE85"],
@@ -217,7 +217,7 @@
   },
   {
     "name": "Michelstadt",
-    "eva_id": "8004018",
+    "eva_id": "8004017",
     "lat": 49.6792,
     "lon": 9.0077,
     "lines": ["RE80", "RB81", "RB82", "RE85"],
@@ -234,7 +234,7 @@
     "region": "Odenwaldkreis"
   },
   {
-    "name": "Beerfelden Hetzbach",
+    "name": "Oberzent-Hetzbach",
     "eva_id": "8002781",
     "lat": 49.5694,
     "lon": 8.9818,
@@ -243,7 +243,7 @@
     "region": "Odenwaldkreis"
   },
   {
-    "name": "Hesseneck Schöllenbach",
+    "name": "Oberzent-Schöllenbach",
     "eva_id": "8005417",
     "lat": 49.5247,
     "lon": 9.0494,
@@ -252,7 +252,7 @@
     "region": "Odenwaldkreis"
   },
   {
-    "name": "Hesseneck Kailbach",
+    "name": "Oberzent-Kailbach",
     "eva_id": "8003159",
     "lat": 49.5160,
     "lon": 9.1170,
@@ -262,7 +262,7 @@
   },
   {
     "name": "Eberbach",
-    "eva_id": "8000369",
+    "eva_id": "8001715",
     "lat": 49.4633,
     "lon": 8.9868,
     "lines": ["RE80", "RB81", "RB82"],
