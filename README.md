@@ -45,9 +45,11 @@ DB_CLIENT_ID=your_client_id
 DB_CLIENT_SECRET=your_client_secret
 RUN_MODE=scheduled
 PORT=8080
+# HOST=0.0.0.0   # only if other devices must reach the dashboard; default 127.0.0.1 (this computer only)
 ```
 
-`.env` is in `.gitignore` — never commit it.
+`.env` is in `.gitignore` — never commit it. The built-in web server only hands out the dashboard files
+(`index.html`, `status.html`, `stations.json`, `data/*.json`); `.env`, the source and the logs are never served.
 
 ### 3. Run
 
@@ -102,6 +104,30 @@ No credentials needed. Returns SI units by default (wind in **m/s**, not km/h). 
 Wind risk thresholds in m/s:
 - `> 11 m/s` — strong wind (~40 km/h)
 - `> 17 m/s` — storm force (~60 km/h)
+
+---
+
+## Weather risk (the coloured ring around a station)
+
+The ring around a station marker shows a **weather risk for the current conditions at the nearest DWD weather
+station** (green = low, orange = medium, red and dashed = high). It is **not a forecast**: Bright Sky's
+`current_weather` returns what was measured, and `precipitation_60` is the rain that fell in the **last 60 minutes**.
+
+`scheduler.py` adds points for each condition (see `fetch_weather`):
+
+| Condition at the weather station | Points |
+|---|---|
+| More than 0.5 mm of rain in the last 60 min | +2 |
+| More than 2 mm in the last 60 min (in addition) | +2 |
+| Condition contains "snow" or "ice" | +3 |
+| Wind above 11 (the code reads the API value as m/s; ≈ 40 km/h) | +2 |
+| Wind above 17 (≈ 60 km/h, in addition) | +2 |
+| Condition contains "fog" or "mist" | +1 |
+| Temperature below −5 °C | +2 |
+
+**low** = 0–2 points, **medium** = 3–4, **high** = 5 or more. So light rain alone (0.5–2 mm/h) stays *low*,
+heavy rain (> 2 mm/h) is *medium*, and *high* needs a combination, for example heavy rain with strong wind, or snow
+with frost. The score and the level are written to `data/weather.json` (`risk_score`, `risk_level`).
 
 ---
 
@@ -197,6 +223,7 @@ odenwald-monitor/
 ├── index.html        # Frontend: Leaflet map, popups, sidebar
 ├── stations.json     # Station list with EVA IDs, coordinates, lines
 ├── requirements.txt  # Python dependencies
+├── LICENSE           # MIT
 ├── run.sh            # Optional startup script
 ├── .env              # Credentials (not in repo)
 ├── data/

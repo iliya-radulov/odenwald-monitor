@@ -4,6 +4,7 @@ logs/
 __pycache__/
 *.pyc
 bahn/
+venv/
 .DS_Store
 .env
 !docs/

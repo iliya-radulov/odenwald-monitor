@@ -20,7 +20,8 @@ from dotenv import load_dotenv
 # Load environment variables
 load_dotenv()
 
-# Configure logging
+# Configure logging (logs/ is not in the repository, so create it)
+Path('logs').mkdir(exist_ok=True)
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(levelname)s - %(message)s',
@@ -211,6 +212,7 @@ def fetch_delays_db_timetables(station):
                 'platform':      platform,
             })
 
+        delays.sort(key=lambda d: d['planned_time'] or '')      # the XML is not in time order
         logger.info(f"  ✅ DB Timetables: {len(delays)} matching departures for {station['name']}")
         if len(delays) == 0:
             logger.debug(f"  ↪️ No line matches — using fallback for {station['name']}")
@@ -478,14 +480,29 @@ def update_all():
     logger.info("=" * 60)
 
 
-def find_free_port(preferred=8080, max_tries=10):
+# Files the web server may hand out. Everything else in the project folder (.env with the API
+# credentials, the source code, logs, the git history) is never served.
+PUBLIC_FILES = {'/', '/index.html', '/status.html', '/stations.json'}
+
+
+def is_public_path(url_path):
+    """True for the dashboard pages, stations.json and data/*.json; False for anything else."""
+    import posixpath
+    from urllib.parse import unquote, urlsplit
+    path = posixpath.normpath(unquote(urlsplit(url_path).path))      # resolves '..' and %2e%2e
+    if path in PUBLIC_FILES:
+        return True
+    return path.startswith('/data/') and path.endswith('.json') and posixpath.dirname(path) == '/data'
+
+
+def find_free_port(preferred=8080, max_tries=10, host='127.0.0.1'):
     """Return preferred port if free, otherwise next available one"""
     import socket
     for port in range(preferred, preferred + max_tries):
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
             s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             try:
-                s.bind(('', port))
+                s.bind((host, port))
                 return port
             except OSError:
                 logger.warning(f"⚠️ Port {port} in use, trying {port + 1}...")
@@ -494,23 +511,39 @@ def find_free_port(preferred=8080, max_tries=10):
 
 
 def run_server(port=8080):
-    """Start a simple HTTP server for the frontend in a background thread"""
+    """Start a simple HTTP server for the frontend in a background thread.
+
+    It listens on 127.0.0.1 (this computer only); set HOST=0.0.0.0 in .env to reach it from other
+    devices. Only the dashboard files are served either way (see PUBLIC_FILES)."""
     import http.server
     import socketserver
     import threading
 
-    port = find_free_port(port)
+    host = os.getenv('HOST', '127.0.0.1')
+    port = find_free_port(port, host=host)
 
     class Handler(http.server.SimpleHTTPRequestHandler):
         def log_message(self, format, *args):
             pass  # silence per-request access logs
 
+        def do_GET(self):
+            if is_public_path(self.path):
+                super().do_GET()
+            else:
+                self.send_error(404)
+
+        def do_HEAD(self):
+            if is_public_path(self.path):
+                super().do_HEAD()
+            else:
+                self.send_error(404)
+
     class ReusableTCPServer(socketserver.TCPServer):
         allow_reuse_address = True  # avoids TIME_WAIT conflicts on restart
 
     def serve():
-        with ReusableTCPServer(('', port), Handler) as httpd:
-            logger.info(f"🌐 Web server running → http://localhost:{port}")
+        with ReusableTCPServer((host, port), Handler) as httpd:
+            logger.info(f"🌐 Web server running → http://{'localhost' if host == '127.0.0.1' else host}:{port}")
             httpd.serve_forever()
 
     thread = threading.Thread(target=serve, daemon=True, name='http-server')

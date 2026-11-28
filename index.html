@@ -125,7 +125,11 @@
         <div class="legend-item"><span class="color-box" style="background:#FF9800;"></span> Moderate delay (10-30 min)</div>
         <div class="legend-item"><span class="color-box" style="background:#f44336;"></span> Severe delay (>30 min)</div>
         <div class="legend-item"><span class="color-box" style="background:#9E9E9E;"></span> Cancelled</div>
-        <div class="legend-item"><span class="color-box" style="background:#9C27B0;"></span> Weather risk</div>
+        <div class="legend-item" style="margin-top:8px;"><strong>Ring = weather risk now</strong></div>
+        <div class="legend-item"><span class="color-box" style="background:#fff;border:3px solid #4CAF50;"></span> Low</div>
+        <div class="legend-item"><span class="color-box" style="background:#fff;border:3px solid #FF9800;"></span> Medium</div>
+        <div class="legend-item"><span class="color-box" style="background:#fff;border:3px dashed #f44336;"></span> High</div>
+        <div class="legend-item" style="color:#666;max-width:190px;">Rain in the last hour, snow, strong wind, fog or hard frost at the nearest weather station. Not a forecast.</div>
     </div>
     
     <!-- Update time -->
@@ -149,10 +153,18 @@
         
         let markers = {};
         let currentData = {
+            stations: [],
             delays: {},
             weather: {},
             lines: {}
         };
+
+        // Station names, directions and weather station names come from outside: never put them in HTML as they are.
+        function esc(value) {
+            return String(value === undefined || value === null ? '' : value)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
         
         function getDelayColor(delay_minutes, cancelled) {
             if (cancelled) return '#9E9E9E';
@@ -200,6 +212,7 @@
                         fetch('data/weather.json').then(r => r.json()).catch(() => ({})),
                         fetch('data/lines.json').then(r => r.json()).catch(() => ({}))
                     ]).then(([delays, weather, lines]) => {
+                        currentData.stations = stations;
                         currentData.delays = delays;
                         currentData.weather = weather;
                         currentData.lines = lines;
@@ -244,8 +257,8 @@
                 // Create popup content
                 let popupContent = `
                     <div class="station-popup">
-                        <div class="name">${station.name}</div>
-                        <div class="lines">🚂 ${(station.lines || []).join(', ')}</div>
+                        <div class="name">${esc(station.name)}</div>
+                        <div class="lines">🚂 ${esc((station.lines || []).join(', '))}</div>
                         <div class="delay">
                             <span class="badge ${getDelayClass(maxDelay, hasCancelled)}">
                                 ${getDelayText(maxDelay, hasCancelled)}
@@ -255,7 +268,7 @@
                         <div class="weather">
                             <span class="weather-icon">${getWeatherIcon(weatherData.condition)}</span>
                             ${weatherData.temperature !== undefined ? weatherData.temperature : '--'}°C
-                            ${weatherData.condition || 'N/A'}
+                            ${esc(weatherData.condition) || 'N/A'}
                             <br>
                             💧 ${weatherData.precipitation_60 !== undefined ? weatherData.precipitation_60 : '--'} mm
                             &nbsp;💨 ${weatherData.wind_speed_60_kmh !== undefined ? weatherData.wind_speed_60_kmh : '--'} km/h
@@ -272,7 +285,7 @@
                         const status = d.cancelled ? '❌' : 
                             d.delay_minutes <= 3 ? '✅' : 
                             `⏱️ +${d.delay_minutes}min`;
-                        const direction = d.direction ? `<span style="color:#666;font-size:11px;"> → ${d.direction}</span>` : '';
+                        const direction = d.direction ? `<span style="color:#666;font-size:11px;"> → ${esc(d.direction)}</span>` : '';
                         // Format planned time as HH:MM
                         let timeStr = '';
                         if (d.planned_time) {
@@ -283,7 +296,7 @@
                             <div class="departure">
                                 <span>
                                     ${timeStr ? `<span style="font-weight:600;min-width:36px;display:inline-block;">${timeStr}</span> ` : ''}
-                                    ${d.train || 'Unknown'}${direction}
+                                    ${esc(d.train) || 'Unknown'}${direction}
                                 </span>
                                 <span>${status}</span>
                             </div>
@@ -311,20 +324,25 @@
             const content = document.getElementById('sidebar-content');
             const title = document.getElementById('sidebar-title');
             
-            title.textContent = `📍 ${stationName}`;
+            title.textContent = `📍 ${stationName}`;       // textContent: already safe
             
             const delayData = currentData.delays[stationName] || {};
             const weatherData = currentData.weather[stationName] || {};
+            const station = currentData.stations.find(s => s.name === stationName) || {};
+            // lines served by the station (stations.json); if that has none, the lines seen in today's departures
+            const lines = (station.lines && station.lines.length)
+                ? station.lines
+                : [...new Set((delayData.delays || []).map(d => d.train).filter(Boolean))];
             
             let html = `
                 <div style="margin-top: 12px;">
-                    <p><strong>🚂 Lines:</strong> ${delayData.lines ? delayData.lines.join(', ') : 'N/A'}</p>
+                    <p><strong>🚂 Lines:</strong> ${lines.length ? esc(lines.join(', ')) : 'N/A'}</p>
                     <p><strong>⏱️ Max delay:</strong> ${delayData.max_delay || 0} min</p>
                     <p><strong>📊 Total departures:</strong> ${delayData.total_departures || 0}</p>
                     <p><strong>❌ Cancelled:</strong> ${delayData.cancelled_count || 0}</p>
                     <hr>
                     <p><strong>🌤️ Weather:</strong></p>
-                    <p>${getWeatherIcon(weatherData.condition)} ${weatherData.condition || 'N/A'}</p>
+                    <p>${getWeatherIcon(weatherData.condition)} ${esc(weatherData.condition) || 'N/A'}</p>
                     <p>🌡️ ${weatherData.temperature !== undefined ? weatherData.temperature : '--'}°C</p>
                     <p>💧 ${weatherData.precipitation_60 !== undefined ? weatherData.precipitation_60 : '--'} mm</p>
                     <p>💨 ${weatherData.wind_speed_60_kmh !== undefined ? weatherData.wind_speed_60_kmh : '--'} km/h</p>
@@ -332,7 +350,7 @@
                     ${weatherData.relative_humidity ? `<p>💦 Humidity: ${weatherData.relative_humidity}%</p>` : ''}
                     ${weatherData.visibility ? `<p>👁️ Visibility: ${(weatherData.visibility / 1000).toFixed(1)} km</p>` : ''}
                     <p>⚠️ Risk: <span class="risk-${weatherData.risk_level || 'low'}">${(weatherData.risk_level || 'LOW').toUpperCase()}</span></p>
-                    ${weatherData.station_name ? `<p style="font-size:11px;color:#999;">📡 Weather station: ${weatherData.station_name}</p>` : ''}
+                    ${weatherData.station_name ? `<p style="font-size:11px;color:#999;">📡 Weather station: ${esc(weatherData.station_name)}</p>` : ''}
                     <hr>
                     <p><strong>🕐 Last updated:</strong></p>
                     <p style="font-size: 11px;">${delayData.timestamp ? new Date(delayData.timestamp).toLocaleString() : 'N/A'}</p>
@@ -347,7 +365,7 @@
                         const status = d.cancelled ? '❌' : d.delay_minutes <= 3 ? '✅' : `⏱️ +${d.delay_minutes}m`;
                         const dir = d.direction ? ` → ${d.direction}` : '';
                         return `<div class="departure">
-                            <span>${timeStr ? `<b>${timeStr}</b> ` : ''}${d.train}${dir}</span>
+                            <span>${timeStr ? `<b>${timeStr}</b> ` : ''}${esc(d.train)}${esc(dir)}</span>
                             <span>${status}</span>
                         </div>`;
                     }).join('')}` : ''}
